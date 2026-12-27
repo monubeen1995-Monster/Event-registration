@@ -6,7 +6,7 @@
     <title>Quick Event Pass</title>
     <script>
         const CONFIG = {
-            GOOGLE_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbxJX0_zza2vfKhfQ6ts5ETnP7PmMBzSNWBPRtfMfPPg/dev",
+            GOOGLE_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbyGX6gPvEIUlNgeB9U3hbaF2IG9DEgcQBMLWX3vdqqWLunpHPH6lK_X0GJP7MSPhSFlJg/exec",
             GOOGLE_CLIENT_ID: "https://googleusercontent.com",
             EVENT_NAME: "MEGA EVENT 2026",
             EVENT_DATE: "25 Jan 2026 | 10:00 AM",
@@ -129,7 +129,6 @@
         const rand = Math.floor(100 + Math.random() * 900);
         generatedUid = "ID-" + mobile.slice(-4) + "-" + rand;
 
-        // Google Sheet में डेटा भेजने का सबसे अचूक तरीका (GET Query String)
         const query = `?uid=${encodeURIComponent(generatedUid)}&name=${encodeURIComponent(name)}&email=${encodeURIComponent(email)}&mobile=${encodeURIComponent(mobile)}&city=${encodeURIComponent(city)}&category=${encodeURIComponent(category)}`;
         
         fetch(CONFIG.GOOGLE_SCRIPT_URL + query, { mode: "no-cors" });
@@ -172,10 +171,3 @@
         ctx.fillStyle = "#0f172a"; ctx.font = "bold 13px sans-serif"; ctx.fillText("ENTRY PASS • SHOW AT GATE", 180, 410);
 
         const a = document.createElement("a");
-        a.download = generatedUid + "_Pass.png";
-        a.href = c.toDataURL("image/png");
-        a.click();
-    }
-</script>
-</body>
-</html>
