@@ -35,8 +35,7 @@
     </style>
 </head>
 <body>
-
-<div class="phone-card">
+    <div class="phone-card">
     <div id="regSection">
         <span class="badge">INSTANT PASS</span>
         <h1 id="evName"></h1>
@@ -98,13 +97,7 @@
     window.onload = function() {
         document.getElementById("evName").innerText = CONFIG.EVENT_NAME;
         document.getElementById("evInfo").innerText = CONFIG.EVENT_DATE + " • " + CONFIG.EVENT_VENUE;
-        
-        const gOnload = document.getElementById("g_id_onload");
-        if (CONFIG.GOOGLE_CLIENT_ID && !CONFIG.GOOGLE_CLIENT_ID.includes("YOUR_GOOGLE")) {
-            gOnload.setAttribute("data-client_id", CONFIG.GOOGLE_CLIENT_ID);
-        } else {
-            document.getElementById("googleLoginBox").style.display = "none";
-        }
+        document.getElementById("g_id_onload").setAttribute("data-client_id", CONFIG.GOOGLE_CLIENT_ID);
     };
 
     function handleGoogleSignIn(response) {
@@ -144,9 +137,7 @@
         formData.append("city", city);
         formData.append("category", category);
 
-        if (CONFIG.GOOGLE_SCRIPT_URL !== "YOUR_GOOGLE_SHEET_WEB_APP_URL") {
-            fetch(CONFIG.GOOGLE_SCRIPT_URL, { method: "POST", mode: "no-cors", body: formData });
-        }
+        fetch(CONFIG.GOOGLE_SCRIPT_URL, { method: "POST", mode: "no-cors", body: formData });
 
         setTimeout(() => {
             document.getElementById("regSection").style.display = "none";
@@ -176,3 +167,20 @@
         ctx.fillStyle = "#1e3a8a"; ctx.fillRect(0, 0, 360, 80);
         ctx.fillStyle = "#ffffff"; ctx.font = "bold 18px sans-serif"; ctx.textAlign = "center";
         ctx.fillText(CONFIG.EVENT_NAME, 180, 38);
+        ctx.font = "12px sans-serif"; ctx.fillText(CONFIG.EVENT_DATE, 180, 62);
+
+        ctx.fillStyle = "#b45309"; ctx.font = "bold 16px sans-serif"; ctx.fillText(generatedUid, 180, 115);
+        ctx.fillStyle = "#0f172a"; ctx.font = "bold 22px sans-serif"; ctx.fillText(name, 180, 150);
+        ctx.fillStyle = "#475569"; ctx.font = "13px sans-serif"; ctx.fillText(details, 180, 178);
+
+        ctx.drawImage(qr, 100, 200, 160, 160);
+        ctx.fillStyle = "#0f172a"; ctx.font = "bold 13px sans-serif"; ctx.fillText("ENTRY PASS • SHOW AT GATE", 180, 410);
+
+        const a = document.createElement("a");
+        a.download = generatedUid + "_Pass.png";
+        a.href = c.toDataURL("image/png");
+        a.click();
+    }
+</script>
+</body>
+</html>
