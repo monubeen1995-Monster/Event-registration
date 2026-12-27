@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Registration Portal</title>
+    <script>
+        // यहाँ नीचे YOUR_GOOGLE_SHEET_WEB_APP_URL की जगह अपना Google लिंक पेस्ट करें:
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz5YH5IVqlQ2LWFDrdNwWYzo9NyZtt7-z1OC_7xHi_pNR3gtefZcYfYbL3eRSpTCVsP/exec";
+    </script>
+    <style>
+        :root { --accent-color: #f59e0b; --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        body { background: var(--bg-gradient); color: #fff; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; }
+        .container { background: rgba(255,255,255,0.08); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.15); border-radius: 20px; max-width: 950px; width: 100%; display: grid; grid-template-columns: 1.1fr 0.9fr; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.4); }
+        .event-info { padding: 40px; display: flex; flex-direction: column; justify-content: space-between; border-right: 1px solid rgba(255,255,255,0.1); }
+        .badge { background: var(--accent-color); color: #000; font-weight: 700; padding: 6px 14px; border-radius: 50px; font-size: 12px; width: fit-content; margin-bottom: 15px; }
+        h1 { font-size: 32px; margin-bottom: 25px; }
+        .details-list { display: flex; flex-direction: column; gap: 16px; margin-bottom: 30px; }
+        .detail-item { display: flex; align-items: center; gap: 12px; font-size: 16px; color: #e2e8f0; }
+        .detail-item span.icon { background: rgba(255,255,255,0.12); width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; border-radius: 10px; }
+        .qr-box { background: #fff; color: #0f172a; padding: 14px; border-radius: 16px; display: flex; align-items: center; gap: 14px; width: fit-content; }
+        .qr-box img { width: 85px; height: 85px; }
+        .form-section { padding: 40px; background: rgba(15,23,42,0.45); }
+        .input-group { margin-bottom: 16px; }
+        .input-group label { display: block; font-size: 13px; margin-bottom: 6px; color: #cbd5e1; }
+        .input-group input, .input-group select { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.1); color: #fff; font-size: 15px; }
+        .input-group select option { color: #000; background: #fff; }
+        .btn-submit { width: 100%; padding: 14px; border: none; border-radius: 10px; background: var(--accent-color); color: #000; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 10px; }
+        .ticket-view { display: none; text-align: center; background: #fff; color: #0f172a; padding: 25px; border-radius: 16px; }
+        .ticket-view img { width: 160px; height: 160px; margin: 15px auto; display: block; }
+        .edit-toggle-btn { position: fixed; bottom: 20px; right: 20px; background: #fff; color: #0f172a; border: none; padding: 12px 20px; border-radius: 50px; font-weight: 700; cursor: pointer; z-index: 100; }
+        .editor-panel { position: fixed; top: 0; right: -360px; width: 340px; height: 100vh; background: #0f172a; border-left: 1px solid rgba(255,255,255,0.15); padding: 25px; overflow-y: auto; transition: right 0.3s ease; z-index: 101; }
+        .editor-panel.open { right: 0; }
+        @media (max-width: 768px) { .container { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="event-info">
+        <div>
+            <span class="badge">REGISTRATION OPEN</span>
+            <h1 id="displayEventName">Annual Tech & Cultural Fest 2026</h1>
+            <div class="details-list">
+                <div class="detail-item"><span class="icon">📅</span><div><small style="color:#94a3b8;display:block;font-size:12px;">DATE & TIME</small><strong id="displayDate">25 January 2026 | 10:00 AM</strong></div></div>
+                <div class="detail-item"><span class="icon">📍</span><div><small style="color:#94a3b8;display:block;font-size:12px;">VENUE</small><strong id="displayVenue">City Convention Center, Main Hall</strong></div></div>
+                <div class="detail-item"><span class="icon">📞</span><div><small style="color:#94a3b8;display:block;font-size:12px;">CONTACT</small><strong id="displayMobile">+91 98765 43210</strong></div></div>
+            </div>
+        </div>
+        <div class="qr-box">
+            <img id="eventQrImg" src="https://qrserver.com" alt="QR">
+            <div><h4 style="font-size:15px;">Scan Event QR</h4><p style="font-size:12px;color:#64748b;">इवेंट लिंक के लिए स्कैन करें</p></div>
+        </div>
+    </div>
+    <div class="form-section">
+        <div id="formContainer">
+            <h2 style="margin-bottom:8px;">Register Now</h2>
+            <p style="font-size:14px;color:#94a3b8;margin-bottom:20px;">अपनी सीट बुक करने के लिए विवरण भरें</p>
+            <form id="regForm" onsubmit="handleRegistration(event)">
+                <div class="input-group"><label>पूरा नाम (Full Name) *</label><input type="text" id="userName" required></div>
+                <div class="input-group"><label>मोबाइल नंबर (Mobile Number) *</label><input type="tel" id="userMobile" required></div>
+                <div class="input-group"><label>पास टाइप (Pass Category)</label>
+                    <select id="userCategory"><option value="General Entry">General Entry (Free)</option><option value="VIP Pass">VIP Pass</option><option value="Student Pass">Student Pass</option></select>
+                </div>
+                <button type="submit" id="submitBtn" class="btn-submit">रजिस्टर करें & QR पास पाएं</button>
+            </form>
+        </div>
+        <div class="ticket-view" id="ticketView">
+            <h3 style="color:#16a34a;">✅ रजिस्ट्रेशन सफल!</h3>
+            <p style="font-size:13px;color:#64748b;">डेटा Google Sheet में सेव हो गया है।</p>
+            <img id="userQrImg" src="" alt="Ticket QR">
+            <p><strong id="ticketName"></strong></p>
+            <p id="ticketDetails" style="font-size:13px;color:#475569;margin-top:4px;"></p>
+            <button onclick="resetForm()" class="btn-submit" style="margin-top:15px;">नया रजिस्ट्रेशन करें</button>
+        </div>
+    </div>
+</div>
+
+<button class="edit-toggle-btn" onclick="document.getElementById('editorPanel').classList.toggle('open')">⚙️ Design & Details बदलें</button>
+<div class="editor-panel" id="editorPanel">
+    <h3 style="margin-bottom:18px;display:flex;justify-content:space-between;">Customize <button onclick="document.getElementById('editorPanel').classList.toggle('open')" style="background:none;border:none;color:#fff;font-size:22px;cursor:pointer;">×</button></h3>
+    <div class="input-group"><label>इवेंट का नाम</label><input type="text" id="editName" value="Annual Tech & Cultural Fest 2026" oninput="document.getElementById('displayEventName').innerText=this.value"></div>
+    <div class="input-group"><label>तारीख और समय</label><input type="text" id="editDate" value="25 January 2026 | 10:00 AM" oninput="document.getElementById('displayDate').innerText=this.value"></div>
+    <div class="input-group"><label>स्थान (Venue)</label><input type="text" id="editVenue" value="City Convention Center, Main Hall" oninput="document.getElementById('displayVenue').innerText=this.value"></div>
+    <div class="input-group"><label>मोबाइल नंबर</label><input type="text" id="editMobile" value="+91 98765 43210" oninput="document.getElementById('displayMobile').innerText=this.value"></div>
+    <div class="input-group"><label>QR Code लिंक</label><input type="text" id="editQrLink" value="https://example.com" oninput="document.getElementById('eventQrImg').src='https://qrserver.com"></div>
+</div>
+
+<script>
+    function handleRegistration(e) {
+        e.preventDefault();
+        const btn = document.getElementById("submitBtn");
+        btn.disabled = true;
+        btn.innerText = "सेव हो रहा है...";
+
+        const name = document.getElementById("userName").value;
+        const mobile = document.getElementById("userMobile").value;
+        const category = document.getElementById("userCategory").value;
+        const eventName = document.getElementById("displayEventName").innerText;
+
+        const formData = new URLSearchParams();
+        formData.append("name", name);
+        formData.append("mobile", mobile);
+        formData.append("category", category);
+        formData.append("event", eventName);
+
+        if (GOOGLE_SCRIPT_URL !== "YOUR_GOOGLE_SHEET_WEB_APP_URL") {
+            fetch(GOOGLE_SCRIPT_URL, { method: "POST", mode: "no-cors", body: formData });
+        }
+
+        setTimeout(() => {
+            document.getElementById("formContainer").style.display = "none";
+            document.getElementById("ticketView").style.display = "block";
+            document.getElementById("ticketName").innerText = name + " (" + category + ")";
+            document.getElementById("ticketDetails").innerText = "Mobile: " + mobile + " | " + eventName;
+            const qrData = encodeURIComponent("Event: " + eventName + " | Name: " + name + " | Mobile: " + mobile + " | Pass: " + category);
+            document.getElementById("userQrImg").src = "https://qrserver.com" + qrData;
+            btn.disabled = false;
+            btn.innerText = "रजिस्टर करें & QR पास पाएं";
+        }, 800);
+    }
+    function resetForm() {
+        document.getElementById("regForm").reset();
+        document.getElementById("ticketView").style.display = "none";
+        document.getElementById("formContainer").style.display = "block";
+    }
+</script>
+</body>
+</html>
