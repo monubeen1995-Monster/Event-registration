@@ -7,7 +7,7 @@
     <script>
         const CONFIG = {
             GOOGLE_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbz5YH5IVqlQ2LWFDrdNwWYzo9NyZtt7-z1OC_7xHi_pNR3gtefZcYfYbL3eRSpTCVsP/exec",
-            GOOGLE_CLIENT_ID: "588211549762-j61oe4vfq6gcv7tqeop1g1np4c23uae3.apps.googleusercontent.com",
+            GOOGLE_CLIENT_ID: "https://googleusercontent.com",
             EVENT_NAME: "MEGA EVENT 2026",
             EVENT_DATE: "25 Jan 2026 | 10:00 AM",
             EVENT_VENUE: "Jabalpur Convention Ground"
@@ -35,7 +35,7 @@
     </style>
 </head>
 <body>
-    <div class="phone-card">
+<div class="phone-card">
     <div id="regSection">
         <span class="badge">INSTANT PASS</span>
         <h1 id="evName"></h1>
@@ -62,7 +62,7 @@
             </div>
             <div class="input-group">
                 <label>मोबाइल नंबर (Mobile Number) *</label>
-                <input type="tel" id="uMobile" name="tel" autocomplete="tel" placeholder="10 अंकों का मोबाइल नंबर" pattern="[0-9+\s-]{10,15}" required>
+                <input type="tel" id="uMobile" name="tel" autocomplete="tel" placeholder="10 अंकों का मोबाइल नंबर" required>
             </div>
             <div class="input-group">
                 <label>शहर (City) *</label>
@@ -129,15 +129,10 @@
         const rand = Math.floor(100 + Math.random() * 900);
         generatedUid = "ID-" + mobile.slice(-4) + "-" + rand;
 
-        const formData = new URLSearchParams();
-        formData.append("uid", generatedUid);
-        formData.append("name", name);
-        formData.append("email", email);
-        formData.append("mobile", mobile);
-        formData.append("city", city);
-        formData.append("category", category);
-
-        fetch(CONFIG.GOOGLE_SCRIPT_URL, { method: "POST", mode: "no-cors", body: formData });
+        // Google Sheet में डेटा भेजने का सबसे अचूक तरीका (GET Query String)
+        const query = `?uid=${encodeURIComponent(generatedUid)}&name=${encodeURIComponent(name)}&email=${encodeURIComponent(email)}&mobile=${encodeURIComponent(mobile)}&city=${encodeURIComponent(city)}&category=${encodeURIComponent(category)}`;
+        
+        fetch(CONFIG.GOOGLE_SCRIPT_URL + query, { mode: "no-cors" });
 
         setTimeout(() => {
             document.getElementById("regSection").style.display = "none";
@@ -151,7 +146,7 @@
                 value: `UID:${generatedUid}|Name:${name}|Mob:${mobile}|City:${city}|Cat:${category}`,
                 size: 160
             });
-        }, 600);
+        }, 700);
     }
 
     function downloadPass() {
