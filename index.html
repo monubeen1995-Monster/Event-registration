@@ -131,7 +131,6 @@
 
         const query = `?uid=${encodeURIComponent(generatedUid)}&name=${encodeURIComponent(name)}&email=${encodeURIComponent(email)}&mobile=${encodeURIComponent(mobile)}&city=${encodeURIComponent(city)}&category=${encodeURIComponent(category)}`;
         
-        new Image().src = CONFIG.GOOGLE_SCRIPT_URL + query;
         fetch(CONFIG.GOOGLE_SCRIPT_URL + query, { mode: "no-cors" }).catch(() => {});
 
         setTimeout(() => {
