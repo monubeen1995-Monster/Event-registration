@@ -14,7 +14,6 @@
         };
     </script>
     <script src="https://google.com" async defer></script>
-    <script src="https://cloudflare.com"></script>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
         body { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: #fff; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 16px; }
@@ -43,12 +42,14 @@
 
         <div class="google-box" id="googleLoginBox">
             <p style="font-size: 13px; margin-bottom: 10px; color: #e2e8f0;">नाम और ईमेल ऑटो-भरने के लिए टैप करें:</p>
-            <div id="g_id_onload"
-     data-client_id="https://googleusercontent.com"
-     data-callback="handleGoogleSignIn"
-     data-auto_prompt="false">
-</div>
-            <div class="g_id_signin" data-type="standard" data-size="large" data-theme="outline" data-text="continue_with" data-shape="pill"></div>
+            <div style="display: flex; justify-content: center;">
+                <div id="g_id_onload"
+                     data-client_id="588211549762-j61oe4vfq6gcv7tqeop1g1np4c23uae3.apps.googleusercontent.com"
+                     data-callback="handleGoogleSignIn"
+                     data-auto_prompt="false">
+                </div>
+                <div class="g_id_signin" data-type="standard" data-size="large" data-theme="outline" data-text="continue_with" data-shape="pill"></div>
+            </div>
         </div>
 
         <div class="user-pill" id="verifiedBanner">
@@ -104,7 +105,6 @@
     window.onload = function() {
         document.getElementById("evName").innerText = CONFIG.EVENT_NAME;
         document.getElementById("evInfo").innerText = CONFIG.EVENT_DATE + " • " + CONFIG.EVENT_VENUE;
-        document.getElementById("g_id_onload").setAttribute("data-client_id", CONFIG.GOOGLE_CLIENT_ID);
     };
 
     function handleGoogleSignIn(response) {
@@ -121,7 +121,26 @@
         document.getElementById("uMobile").focus();
     }
 
-     setTimeout(() => {
+    function submitQuickForm(e) {
+        e.preventDefault();
+        const btn = document.getElementById("subBtn");
+        btn.disabled = true;
+        btn.innerText = "ID बन रही है...";
+
+        const name = document.getElementById("uName").value.trim();
+        const email = document.getElementById("uEmail").value.trim();
+        const mobile = document.getElementById("uMobile").value.trim();
+        const city = document.getElementById("uCity").value.trim();
+        const category = document.getElementById("uCategory").value;
+
+        const rand = Math.floor(100 + Math.random() * 900);
+        generatedUid = "ID-" + mobile.slice(-4) + "-" + rand;
+
+        const query = `?uid=${encodeURIComponent(generatedUid)}&name=${encodeURIComponent(name)}&email=${encodeURIComponent(email)}&mobile=${encodeURIComponent(mobile)}&city=${encodeURIComponent(city)}&category=${encodeURIComponent(category)}`;
+        
+        fetch(CONFIG.GOOGLE_SCRIPT_URL + query, { mode: "no-cors" }).catch(() => {});
+
+        setTimeout(() => {
             document.getElementById("regSection").style.display = "none";
             document.getElementById("ticketSection").style.display = "block";
             document.getElementById("passUid").innerText = "Registration ID: " + generatedUid;
@@ -144,19 +163,3 @@
         ctx.fillText(CONFIG.EVENT_NAME, 200, 40);
         ctx.font = "13px sans-serif"; ctx.fillText(CONFIG.EVENT_DATE + " • " + CONFIG.EVENT_VENUE, 200, 65);
 
-        ctx.fillStyle = "#16a34a"; ctx.font = "bold 18px sans-serif"; ctx.fillText("✓ REGISTRATION SUCCESSFUL", 200, 125);
-        ctx.fillStyle = "#b45309"; ctx.font = "bold 17px sans-serif"; ctx.fillText("ID: " + generatedUid, 200, 160);
-        ctx.fillStyle = "#0f172a"; ctx.font = "bold 24px sans-serif"; ctx.fillText(name, 200, 200);
-        ctx.fillStyle = "#475569"; ctx.font = "14px sans-serif"; ctx.fillText(details, 200, 230);
-
-        ctx.fillStyle = "#0f172a"; ctx.fillRect(0, 285, 400, 55);
-        ctx.fillStyle = "#ffffff"; ctx.font = "bold 14px sans-serif"; ctx.fillText("CONFIRMED ENTRY PASS", 200, 318);
-
-        const a = document.createElement("a");
-        a.download = generatedUid + "_Pass.png";
-        a.href = c.toDataURL("image/png");
-        a.click();
-       }
-</script>
-</body>
-</html>
