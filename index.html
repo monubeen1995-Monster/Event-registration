@@ -43,7 +43,11 @@
 
         <div class="google-box" id="googleLoginBox">
             <p style="font-size: 13px; margin-bottom: 10px; color: #e2e8f0;">नाम और ईमेल ऑटो-भरने के लिए टैप करें:</p>
-            <div id="g_id_onload" data-callback="handleGoogleSignIn" data-auto_prompt="false"></div>
+            <div id="g_id_onload"
+     data-client_id="https://googleusercontent.com"
+     data-callback="handleGoogleSignIn"
+     data-auto_prompt="false">
+</div>
             <div class="g_id_signin" data-type="standard" data-size="large" data-theme="outline" data-text="continue_with" data-shape="pill"></div>
         </div>
 
