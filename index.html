@@ -136,11 +136,11 @@
         const rand = Math.floor(100 + Math.random() * 900);
         generatedUid = "ID-" + mobile.slice(-4) + "-" + rand;
 
-        const query = `?uid=${encodeURIComponent(generatedUid)}&name=${encodeURIComponent(name)}&email=${encodeURIComponent(email)}&mobile=${encodeURIComponent(mobile)}&city=${encodeURIComponent(city)}&category=${encodeURIComponent(category)}`;
+        const query = "?uid=" + encodeURIComponent(generatedUid) + "&name=" + encodeURIComponent(name) + "&email=" + encodeURIComponent(email) + "&mobile=" + encodeURIComponent(mobile) + "&city=" + encodeURIComponent(city) + "&category=" + encodeURIComponent(category);
         
-        fetch(CONFIG.GOOGLE_SCRIPT_URL + query, { mode: "no-cors" }).catch(() => {});
+        fetch(CONFIG.GOOGLE_SCRIPT_URL + query, { mode: "no-cors" }).catch(function() {});
 
-        setTimeout(() => {
+        setTimeout(function() {
             document.getElementById("regSection").style.display = "none";
             document.getElementById("ticketSection").style.display = "block";
             document.getElementById("passUid").innerText = "Registration ID: " + generatedUid;
@@ -179,3 +179,4 @@
 </script>
 </body>
 </html>
+
