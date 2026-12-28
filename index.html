@@ -34,7 +34,7 @@
     </style>
 </head>
 <body>
-<div class="phone-card">
+    <div class="phone-card">
     <div id="regSection">
         <span class="badge">INSTANT PASS</span>
         <h1 id="evName"></h1>
@@ -44,7 +44,7 @@
             <p style="font-size: 13px; margin-bottom: 10px; color: #e2e8f0;">नाम और ईमेल ऑटो-भरने के लिए टैप करें:</p>
             <div style="display: flex; justify-content: center;">
                 <div id="g_id_onload"
-                     data-client_id="588211549762-j61oe4vfq6gcv7tqeop1g1np4c23uae3.apps.googleusercontent.com"
+                     data-client_id="https://googleusercontent.com"
                      data-callback="handleGoogleSignIn"
                      data-auto_prompt="false">
                 </div>
@@ -163,3 +163,19 @@
         ctx.fillText(CONFIG.EVENT_NAME, 200, 40);
         ctx.font = "13px sans-serif"; ctx.fillText(CONFIG.EVENT_DATE + " • " + CONFIG.EVENT_VENUE, 200, 65);
 
+        ctx.fillStyle = "#16a34a"; ctx.font = "bold 18px sans-serif"; ctx.fillText("✓ REGISTRATION SUCCESSFUL", 200, 125);
+        ctx.fillStyle = "#b45309"; ctx.font = "bold 17px sans-serif"; ctx.fillText("ID: " + generatedUid, 200, 160);
+        ctx.fillStyle = "#0f172a"; ctx.font = "bold 24px sans-serif"; ctx.fillText(name, 200, 200);
+        ctx.fillStyle = "#475569"; ctx.font = "14px sans-serif"; ctx.fillText(details, 200, 230);
+
+        ctx.fillStyle = "#0f172a"; ctx.fillRect(0, 285, 400, 55);
+        ctx.fillStyle = "#ffffff"; ctx.font = "bold 14px sans-serif"; ctx.fillText("CONFIRMED ENTRY PASS", 200, 318);
+
+        const a = document.createElement("a");
+        a.download = generatedUid + "_Pass.png";
+        a.href = c.toDataURL("image/png");
+        a.click();
+    }
+</script>
+</body>
+</html>
