@@ -81,13 +81,16 @@
     </div>
 
     <div class="ticket-box" id="ticketSection">
-        <h3 style="color: #16a34a;">✅ आपका ID कार्ड तैयार है!</h3>
-        <p style="font-size: 12px; color: #64748b;">एंट्री गेट पर यह QR कोड दिखाएं</p>
-        <div class="uid-tag" id="passUid">ID: EVT-2026</div>
-        <h2 id="passName" style="font-size: 22px; margin-bottom: 4px;"></h2>
-        <p id="passDetails" style="font-size: 13px; color: #475569; margin-bottom: 12px;"></p>
-        <canvas id="passQr" style="margin: 0 auto; display: block;"></canvas>
-        <button onclick="downloadPass()" class="btn-download">⬇️ ID कार्ड डाउनलोड करें (Save)</button>
+        <div style="width: 65px; height: 65px; background: #dcfce7; color: #16a34a; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 34px; margin: 0 auto 12px;">✓</div>
+        <h2 style="color: #16a34a; font-size: 24px; margin-bottom: 6px;">Registration Successful!</h2>
+        <p style="font-size: 13px; color: #64748b; margin-bottom: 14px;">आपका रजिस्ट्रेशन सफलतापूर्वक पूरा हो गया है।</p>
+        
+        <div class="uid-tag" id="passUid" style="font-size: 16px; padding: 8px 18px;">ID: EVT-2026</div>
+        <h3 id="passName" style="font-size: 20px; margin: 10px 0 4px; color: #0f172a;"></h3>
+        <p id="passDetails" style="font-size: 13px; color: #475569; margin-bottom: 18px;"></p>
+        
+        <button onclick="downloadPass()" class="btn-download">⬇️ रसीद / ID कार्ड डाउनलोड करें (Save)</button>
+        <button onclick="location.reload()" style="width: 100%; padding: 12px; background: #e2e8f0; color: #0f172a; border: none; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 8px;">नया रजिस्ट्रेशन करें</button>
     </div>
 </div>
 
@@ -114,67 +117,42 @@
         document.getElementById("uMobile").focus();
     }
 
-    function submitQuickForm(e) {
-        e.preventDefault();
-        const btn = document.getElementById("subBtn");
-        btn.disabled = true;
-        btn.innerText = "ID बन रही है...";
-
-        const name = document.getElementById("uName").value.trim();
-        const email = document.getElementById("uEmail").value.trim();
-        const mobile = document.getElementById("uMobile").value.trim();
-        const city = document.getElementById("uCity").value.trim();
-        const category = document.getElementById("uCategory").value;
-
-        const rand = Math.floor(100 + Math.random() * 900);
-        generatedUid = "ID-" + mobile.slice(-4) + "-" + rand;
-
-        const query = `?uid=${encodeURIComponent(generatedUid)}&name=${encodeURIComponent(name)}&email=${encodeURIComponent(email)}&mobile=${encodeURIComponent(mobile)}&city=${encodeURIComponent(city)}&category=${encodeURIComponent(category)}`;
-        
-        fetch(CONFIG.GOOGLE_SCRIPT_URL + query, { mode: "no-cors" }).catch(() => {});
-
-        setTimeout(() => {
+     setTimeout(() => {
             document.getElementById("regSection").style.display = "none";
             document.getElementById("ticketSection").style.display = "block";
-            document.getElementById("passUid").innerText = generatedUid;
+            document.getElementById("passUid").innerText = "Registration ID: " + generatedUid;
             document.getElementById("passName").innerText = name;
             document.getElementById("passDetails").innerText = mobile + " • " + city + " (" + category + ")";
-
-            new QRious({
-                element: document.getElementById("passQr"),
-                value: `UID:${generatedUid}|Name:${name}|Mob:${mobile}|City:${city}|Cat:${category}`,
-                size: 160
-            });
         }, 700);
     }
 
     function downloadPass() {
         const name = document.getElementById("passName").innerText;
         const details = document.getElementById("passDetails").innerText;
-        const qr = document.getElementById("passQr");
 
         const c = document.createElement("canvas");
-        c.width = 360; c.height = 460;
+        c.width = 400; c.height = 340;
         const ctx = c.getContext("2d");
 
-        ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, 360, 460);
-        ctx.fillStyle = "#1e3a8a"; ctx.fillRect(0, 0, 360, 80);
-        ctx.fillStyle = "#ffffff"; ctx.font = "bold 18px sans-serif"; ctx.textAlign = "center";
-        ctx.fillText(CONFIG.EVENT_NAME, 180, 38);
-        ctx.font = "12px sans-serif"; ctx.fillText(CONFIG.EVENT_DATE, 180, 62);
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, 400, 340);
+        ctx.fillStyle = "#1e3a8a"; ctx.fillRect(0, 0, 400, 85);
+        ctx.fillStyle = "#ffffff"; ctx.font = "bold 20px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(CONFIG.EVENT_NAME, 200, 40);
+        ctx.font = "13px sans-serif"; ctx.fillText(CONFIG.EVENT_DATE + " • " + CONFIG.EVENT_VENUE, 200, 65);
 
-        ctx.fillStyle = "#b45309"; ctx.font = "bold 16px sans-serif"; ctx.fillText(generatedUid, 180, 115);
-        ctx.fillStyle = "#0f172a"; ctx.font = "bold 22px sans-serif"; ctx.fillText(name, 180, 150);
-        ctx.fillStyle = "#475569"; ctx.font = "13px sans-serif"; ctx.fillText(details, 180, 178);
+        ctx.fillStyle = "#16a34a"; ctx.font = "bold 18px sans-serif"; ctx.fillText("✓ REGISTRATION SUCCESSFUL", 200, 125);
+        ctx.fillStyle = "#b45309"; ctx.font = "bold 17px sans-serif"; ctx.fillText("ID: " + generatedUid, 200, 160);
+        ctx.fillStyle = "#0f172a"; ctx.font = "bold 24px sans-serif"; ctx.fillText(name, 200, 200);
+        ctx.fillStyle = "#475569"; ctx.font = "14px sans-serif"; ctx.fillText(details, 200, 230);
 
-        ctx.drawImage(qr, 100, 200, 160, 160);
-        ctx.fillStyle = "#0f172a"; ctx.font = "bold 13px sans-serif"; ctx.fillText("ENTRY PASS • SHOW AT GATE", 180, 410);
+        ctx.fillStyle = "#0f172a"; ctx.fillRect(0, 285, 400, 55);
+        ctx.fillStyle = "#ffffff"; ctx.font = "bold 14px sans-serif"; ctx.fillText("CONFIRMED ENTRY PASS", 200, 318);
 
         const a = document.createElement("a");
         a.download = generatedUid + "_Pass.png";
         a.href = c.toDataURL("image/png");
         a.click();
-    }
+       }
 </script>
 </body>
 </html>
